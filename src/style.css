@@ -228,7 +228,7 @@ select:disabled, button:disabled { opacity: 0.5; cursor: default; }
 
 /* --- about --- */
 
-.about-layout { display: grid; gap: 1.8rem; max-width: 860px; }
+.about-layout { display: grid; gap: 1.8rem; max-width: 1000px; }
 .about-layout p { max-width: 75ch; }
 .agent-list dt { color: var(--color-accent-1); margin-top: 0.8rem; }
 .agent-list dt:first-child { margin-top: 0; }

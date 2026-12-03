@@ -33,7 +33,25 @@ Minimax, alpha-beta and greedy share one evaluation function: material (a man is
 
 ## Results
 
-RESULTS_PLACEHOLDER
+10 games per pairing, 250 ms per move for the timed agents. Cells are wins-draws-losses for the row agent.
+
+| | random | greedy | minimax (3 plies) | alpha-beta (250 ms) | mcts (250 ms) | mcts + eval (250 ms) | score |
+|---|---|---|---|---|---|---|---|
+| **random** | · | 5-0-5 | 0-0-10 | 0-0-10 | 0-0-10 | 0-0-10 | 5 / 50 |
+| **greedy** | 5-0-5 | · | 0-0-10 | 0-0-10 | 0-0-10 | 0-0-10 | 5 / 50 |
+| **minimax (3 plies)** | 10-0-0 | 10-0-0 | · | 0-0-10 | 0-1-9 | 0-0-10 | 20.5 / 50 |
+| **alpha-beta (250 ms)** | 10-0-0 | 10-0-0 | 10-0-0 | · | 8-2-0 | 4-5-1 | 45.5 / 50 |
+| **mcts (250 ms)** | 10-0-0 | 10-0-0 | 9-1-0 | 0-2-8 | · | 0-7-3 | 34 / 50 |
+| **mcts + eval (250 ms)** | 10-0-0 | 10-0-0 | 10-0-0 | 1-5-4 | 3-7-0 | · | 40 / 50 |
+
+What stands out:
+
+- **The MCTS fix matters.** Fixed MCTS beats depth-3 minimax 9-1-0, where the original won 5% of its games.
+- **Alpha-beta is the strongest** at this time limit. Pruning lets it see 8 to 12 plies ahead, and in checkers, where material is easy to count, deep search beats random sampling.
+- **Smarter playouts close most of the gap.** Cutting MCTS playouts short and scoring the position with the evaluation function turns 0-2-8 against alpha-beta into 1-5-4, and beats plain MCTS 3-7-0.
+- **Greedy is no better than random** (5-0-5). Looking one move ahead without considering the reply just walks men into captures.
+
+Ten games per pairing is a small sample, so read these as rough. The arena tab runs the same matches with any settings.
 
 ## Running it
 

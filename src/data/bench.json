@@ -1,0 +1,153 @@
+{
+  "ms": 250,
+  "games": 10,
+  "date": "2026-12-03",
+  "agents": [
+    {
+      "kind": "random",
+      "level": 0
+    },
+    {
+      "kind": "greedy",
+      "level": 0
+    },
+    {
+      "kind": "minimax",
+      "level": 3
+    },
+    {
+      "kind": "alphabeta",
+      "level": 250
+    },
+    {
+      "kind": "mcts",
+      "level": 250
+    },
+    {
+      "kind": "mcts-eval",
+      "level": 250
+    }
+  ],
+  "results": [
+    {
+      "a": 0,
+      "b": 1,
+      "aWins": 5,
+      "draws": 0,
+      "bWins": 5,
+      "plies": 530
+    },
+    {
+      "a": 0,
+      "b": 2,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 491
+    },
+    {
+      "a": 0,
+      "b": 5,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 391
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 487
+    },
+    {
+      "a": 0,
+      "b": 4,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 411
+    },
+    {
+      "a": 0,
+      "b": 3,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 413
+    },
+    {
+      "a": 1,
+      "b": 5,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 407
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 427
+    },
+    {
+      "a": 1,
+      "b": 3,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 465
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 629
+    },
+    {
+      "a": 2,
+      "b": 5,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 667
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "aWins": 0,
+      "draws": 1,
+      "bWins": 9,
+      "plies": 715
+    },
+    {
+      "a": 3,
+      "b": 4,
+      "aWins": 8,
+      "draws": 2,
+      "bWins": 0,
+      "plies": 1552
+    },
+    {
+      "a": 3,
+      "b": 5,
+      "aWins": 4,
+      "draws": 5,
+      "bWins": 1,
+      "plies": 1736
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "aWins": 0,
+      "draws": 7,
+      "bWins": 3,
+      "plies": 2542
+    }
+  ]
+}
