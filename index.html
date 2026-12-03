@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>checkers arena</title>
+    <meta name="description" content="Play checkers against search-based AI agents (minimax, alpha-beta, Monte Carlo tree search), watch them think, and run bot-vs-bot tournaments. Everything runs in your browser." />
+    <meta property="og:title" content="checkers arena" />
+    <meta property="og:description" content="Play checkers against minimax, alpha-beta and MCTS agents, watch them think, and pit them against each other." />
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <h1><span class="prompt">&gt;</span> checkers arena</h1>
+      <p class="tagline">play checkers against search algorithms, watch them think, make them fight.</p>
+      <nav class="tabs" role="tablist" aria-label="mode">
+        <button role="tab" data-tab="play" aria-selected="true">[ play ]</button>
+        <button role="tab" data-tab="watch" aria-selected="false">[ watch ]</button>
+        <button role="tab" data-tab="arena" aria-selected="false">[ arena ]</button>
+        <button role="tab" data-tab="about" aria-selected="false">[ about ]</button>
+      </nav>
+    </header>
+    <main id="app"></main>
+    <footer class="site-footer">
+      <span>everything runs in your browser.</span>
+      <a href="https://github.com/4mnestic/checkers-arena" target="_blank" rel="noopener noreferrer">&gt;&gt; source</a>
+      <a href="https://github.com/4mnestic/checkers-monte-carlo-tree-search" target="_blank" rel="noopener noreferrer">&gt;&gt; the original project + paper</a>
+      <a href="https://mnestic.space" target="_blank" rel="noopener noreferrer">&gt;&gt; mnestic.space</a>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
