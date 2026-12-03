@@ -1,10 +1,25 @@
 import { describeSpec, type AgentSpec } from '../agents';
 import { fmtInt } from '../agents/util';
 import { eloDiff, type GameRecord } from '../engine/match';
-import type { ArenaJob, ArenaResult } from '../workers/arena.worker';
+import { initialBoard, type Board, type Move } from '../engine/checkers';
+import type { ArenaJob, ArenaMessage } from '../workers/arena.worker';
 import { AgentPicker, box, esc, h } from './dom';
+import { miniBoardSvg } from './miniBoard';
 
 interface Game { index: number; aBlue: boolean; record: GameRecord | null }
+
+/** One live board per worker thread. */
+interface Slot {
+  el: HTMLElement;
+  boardEl: HTMLElement;
+  capEl: HTMLElement;
+  index: number | null; // game it's showing
+  board: Board;
+  move: Move | null;
+  plies: number;
+  dirty: boolean;
+  stopped: boolean; // the match was stopped before this game finished
+}
 
 const PRESETS: { name: string; note: string; a: AgentSpec; b: AgentSpec }[] = [
   {
@@ -42,6 +57,13 @@ export class ArenaView {
   private startBtn: HTMLButtonElement;
   private noteEl = h('p', { class: 'muted small' }, PRESETS[1].note);
   private resultsEl = h('div', { class: 'arena-results' });
+  private progressEl = h('p', { class: 'progress', 'aria-live': 'polite' });
+  private liveEl = h('div', { class: 'live-games' });
+  private summaryEl = h('div', {});
+  private slots = new Map<Worker, Slot>();
+  private drawQueued = false;
+  private timer = 0;
+  private finishedAt: number | null = null;
   private workers: Worker[] = [];
   private games: Game[] = [];
   private specs: { a: AgentSpec; b: AgentSpec } | null = null;
@@ -63,6 +85,7 @@ export class ArenaView {
           h('div', { class: 'picker' }, h('label', { for: 'games' }, 'length'), this.gamesSel), this.startBtn)),
       box('RESULTS', this.resultsEl),
     );
+    this.resultsEl.append(this.progressEl, this.liveEl, this.summaryEl);
     this.render();
   }
 
@@ -75,19 +98,66 @@ export class ArenaView {
     this.games = Array.from({ length: n }, (_, index) => ({ index, aBlue: index % 2 === 0, record: null }));
     this.queue = this.games.map(g => g.index);
     this.startedAt = performance.now();
+    this.finishedAt = null;
+    this.slots.clear();
+    this.liveEl.replaceChildren();
     const threads = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1, n));
     for (let i = 0; i < threads; i++) {
       const w = new Worker(new URL('../workers/arena.worker.ts', import.meta.url), { type: 'module' });
-      w.onmessage = (e: MessageEvent<ArenaResult>) => {
-        this.games[e.data.index].record = e.data.record;
-        this.render();
-        this.feed(w);
+      const slot: Slot = {
+        el: h('figure', { class: 'live-game' }),
+        boardEl: h('div', {}),
+        capEl: h('figcaption', {}),
+        index: null, board: initialBoard(), move: null, plies: 0, dirty: true, stopped: false,
+      };
+      slot.el.append(slot.boardEl, slot.capEl);
+      this.liveEl.append(slot.el);
+      this.slots.set(w, slot);
+      w.onmessage = (e: MessageEvent<ArenaMessage>) => {
+        const msg = e.data;
+        if (msg.type === 'move') {
+          Object.assign(slot, { board: msg.board, move: msg.move, plies: msg.plies, dirty: true });
+        } else {
+          this.games[msg.index].record = msg.record;
+          Object.assign(slot, { board: msg.board, move: msg.move, plies: msg.record.plies, dirty: true });
+          this.feed(w);
+          this.render();
+        }
+        this.queueDraw();
       };
       this.workers.push(w);
       this.feed(w);
     }
     this.a.disabled = this.b.disabled = this.gamesSel.disabled = true;
+    this.timer = window.setInterval(() => this.renderProgress(), 1000);
     this.render();
+  }
+
+  /** Redraw changed live boards on the next frame (updates arrive faster than frames). */
+  private queueDraw() {
+    if (this.drawQueued) return;
+    this.drawQueued = true;
+    requestAnimationFrame(() => {
+      this.drawQueued = false;
+      for (const slot of this.slots.values()) if (slot.dirty) this.drawSlot(slot);
+    });
+  }
+
+  private drawSlot(slot: Slot) {
+    slot.dirty = false;
+    slot.boardEl.innerHTML = miniBoardSvg(slot.board, slot.move);
+    if (slot.index === null) {
+      slot.capEl.innerHTML = '<span class="muted">idle</span>';
+      return;
+    }
+    const g = this.games[slot.index];
+    const blue = g.aBlue ? 'a' : 'b', white = g.aBlue ? 'b' : 'a';
+    const r = g.record?.result;
+    const state = g.record
+      ? `<b>${r === 0 ? 'draw' : `${r === 1 ? blue : white} wins`}</b>`
+      : slot.stopped ? 'stopped' : `move ${Math.floor(slot.plies / 2) + 1}`;
+    slot.el.classList.toggle('finished', !!g.record || slot.stopped);
+    slot.capEl.innerHTML = `game ${g.index + 1} · <span class="swatch blue"></span>${blue} vs <span class="swatch white"></span>${white} · ${state}`;
   }
 
   private feed(w: Worker) {
@@ -99,6 +169,11 @@ export class ArenaView {
       return;
     }
     const g = this.games[index];
+    const slot = this.slots.get(w);
+    if (slot) {
+      Object.assign(slot, { index, board: initialBoard(), move: null, plies: 0, dirty: true });
+      this.queueDraw();
+    }
     const { a, b } = this.specs!;
     w.postMessage({ index, blue: g.aBlue ? a : b, white: g.aBlue ? b : a } satisfies ArenaJob);
   }
@@ -112,13 +187,28 @@ export class ArenaView {
 
   private finish() {
     this.a.disabled = this.b.disabled = this.gamesSel.disabled = false;
+    window.clearInterval(this.timer);
+    this.finishedAt ??= performance.now();
+    // a stopped game never finished; say so instead of leaving it mid-move
+    for (const slot of this.slots.values()) {
+      if (slot.index !== null && !this.games[slot.index].record) slot.stopped = true;
+    }
     this.render();
+  }
+
+  private renderProgress() {
+    if (!this.specs) return;
+    const n = this.games.filter(g => g.record).length;
+    const secs = ((this.finishedAt ?? performance.now()) - this.startedAt) / 1000;
+    const clock = secs < 60 ? `${Math.floor(secs)} s` : `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
+    const state = this.running ? 'running…' : n < this.games.length ? 'stopped' : 'done';
+    this.progressEl.innerHTML = `${n} / ${this.games.length} games · ${state} <span class="muted">(${clock})</span>`;
   }
 
   private render() {
     this.startBtn.textContent = this.running ? 'stop' : 'start';
     if (!this.specs) {
-      this.resultsEl.innerHTML = '<p class="muted">pick two agents and press start.</p>';
+      this.summaryEl.innerHTML = '<p class="muted">pick two agents and press start.</p>';
       return;
     }
     const { a, b } = this.specs;
@@ -140,9 +230,10 @@ export class ArenaView {
     }
     const n = done.length;
     const aScore = t.aw + t.d / 2, bScore = t.bw + t.d / 2;
-    let html = `<p class="progress">${n} / ${this.games.length} games${this.running ? ' · running…' : n < this.games.length ? ' · stopped' : ' · done'}`
-      + ` <span class="muted">(${fmtInt((performance.now() - this.startedAt) / 1000)} s)</span></p>`;
-    html += `<div class="scoreline"><span class="name">${esc(describeSpec(a))}</span><span class="score">${fmt(aScore)} – ${fmt(bScore)}</span><span class="name">${esc(describeSpec(b))}</span></div>`;
+    this.renderProgress();
+    for (const slot of this.slots.values()) slot.dirty = true;
+    this.queueDraw();
+    let html = `<div class="scoreline"><span class="name">${esc(describeSpec(a))}</span><span class="score">${fmt(aScore)} – ${fmt(bScore)}</span><span class="name">${esc(describeSpec(b))}</span></div>`;
     if (n) {
       const w = (x: number) => `${(x / n) * 100}%`;
       html += `<div class="wdl" role="img" aria-label="${t.aw} wins for a, ${t.d} draws, ${t.bw} wins for b">`
@@ -157,12 +248,15 @@ export class ArenaView {
     }
     html += `<ol class="game-list">${this.games.map(g => {
       const blue = g.aBlue ? 'a' : 'b', white = g.aBlue ? 'b' : 'a';
-      if (!g.record) return `<li class="muted">game ${g.index + 1}: ${blue} (blue) vs ${white} (white) · ${this.running ? 'waiting' : '–'}</li>`;
+      if (!g.record) {
+        const playing = this.running && [...this.slots.values()].some(s => s.index === g.index);
+        return `<li class="${playing ? '' : 'muted'}">game ${g.index + 1}: ${blue} (blue) vs ${white} (white) · ${playing ? '<span class="playing">playing now</span>' : this.running ? 'waiting' : '–'}</li>`;
+      }
       const r = g.record.result;
       const res = r === 0 ? 'draw' : `${r === 1 ? blue : white} wins`;
       return `<li>game ${g.index + 1}: ${blue} (blue) vs ${white} (white) · <b>${res}</b> <span class="muted">in ${g.record.plies} plies</span></li>`;
     }).join('')}</ol>`;
-    this.resultsEl.innerHTML = html;
+    this.summaryEl.innerHTML = html;
   }
 
   private verdict(scores: number[]) {

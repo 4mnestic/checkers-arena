@@ -1,5 +1,5 @@
 import { createAgent, type AgentSpec } from '../agents';
-import { applyMove, initialState, legalMoves, result, type Result } from './checkers';
+import { applyMove, initialState, legalMoves, result, type Move, type Result, type State } from './checkers';
 
 export const MAX_GAME_PLIES = 300; // safety net; the 40-move rule normally ends long games first
 
@@ -10,8 +10,11 @@ export interface GameRecord {
   time: [number, number];
 }
 
-/** Play one full game. `blue` moves first. */
-export function playGame(blue: AgentSpec, white: AgentSpec, rng: () => number = Math.random): GameRecord {
+/** Play one full game. `blue` moves first. `onMove` sees the position after every move. */
+export function playGame(
+  blue: AgentSpec, white: AgentSpec, rng: () => number = Math.random,
+  onMove?: (after: State, move: Move) => void,
+): GameRecord {
   const agents = [createAgent(blue), createAgent(white)];
   const time: [number, number] = [0, 0];
   let s = initialState();
@@ -24,6 +27,7 @@ export function playGame(blue: AgentSpec, white: AgentSpec, rng: () => number = 
     const d = agents[i].choose(s, { rng });
     time[i] += d.elapsed;
     s = applyMove(s, d.move);
+    onMove?.(s, d.move);
   }
 }
 
