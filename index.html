@@ -15,13 +15,13 @@
       <h1><span class="prompt">&gt;</span> checkers arena</h1>
       <p class="tagline">play checkers against search algorithms, watch them think, make them fight.</p>
       <nav class="tabs" role="tablist" aria-label="mode">
-        <button role="tab" data-tab="play" aria-selected="true">[ play ]</button>
-        <button role="tab" data-tab="watch" aria-selected="false">[ watch ]</button>
-        <button role="tab" data-tab="arena" aria-selected="false">[ arena ]</button>
-        <button role="tab" data-tab="about" aria-selected="false">[ about ]</button>
+        <button role="tab" id="tab-play" data-tab="play" aria-selected="true" aria-controls="app"><span class="tab-name">play</span><span class="tab-hint">you vs a bot</span></button>
+        <button role="tab" id="tab-watch" data-tab="watch" aria-selected="false" aria-controls="app" tabindex="-1"><span class="tab-name">watch</span><span class="tab-hint">bot vs bot</span></button>
+        <button role="tab" id="tab-arena" data-tab="arena" aria-selected="false" aria-controls="app" tabindex="-1"><span class="tab-name">arena</span><span class="tab-hint">run tournaments</span></button>
+        <button role="tab" id="tab-about" data-tab="about" aria-selected="false" aria-controls="app" tabindex="-1"><span class="tab-name">about</span><span class="tab-hint">how it works</span></button>
       </nav>
     </header>
-    <main id="app"></main>
+    <main id="app" role="tabpanel" aria-labelledby="tab-play"></main>
     <footer class="site-footer">
       <span>everything runs in your browser.</span>
       <a href="https://github.com/4mnestic/checkers-arena" target="_blank" rel="noopener noreferrer">&gt;&gt; source</a>

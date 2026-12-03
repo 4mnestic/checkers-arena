@@ -35,12 +35,23 @@ function show(tab: Tab) {
   for (const b of buttons) {
     const on = b.dataset.tab === tab;
     b.setAttribute('aria-selected', String(on));
-    b.textContent = on ? `[ *${b.dataset.tab}* ]` : `[ ${b.dataset.tab} ]`;
+    b.tabIndex = on ? 0 : -1;
   }
+  app.setAttribute('aria-labelledby', `tab-${tab}`);
   if (location.hash.slice(1) !== tab) history.replaceState(null, '', `#${tab}`);
 }
 
 for (const b of buttons) b.addEventListener('click', () => show(b.dataset.tab as Tab));
+// arrow keys move between tabs, as in any tab bar
+document.querySelector('.tabs')!.addEventListener('keydown', e => {
+  const key = (e as KeyboardEvent).key;
+  const step = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
+  if (!step || !current) return;
+  e.preventDefault();
+  const next = TABS[(TABS.indexOf(current) + step + TABS.length) % TABS.length];
+  show(next);
+  buttons.find(b => b.dataset.tab === next)!.focus();
+});
 window.addEventListener('hashchange', () => {
   const tab = location.hash.slice(1) as Tab;
   if (TABS.includes(tab)) show(tab);
