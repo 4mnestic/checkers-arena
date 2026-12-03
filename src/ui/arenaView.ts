@@ -23,8 +23,8 @@ interface Slot {
 
 const PRESETS: { name: string; note: string; a: AgentSpec; b: AgentSpec }[] = [
   {
-    name: 'the paper\'s rematch',
-    note: 'the original project\'s MCTS won 5% of its games against depth-3 minimax. with the scoring bug fixed, how does it do?',
+    name: 'mcts vs minimax',
+    note: 'random playouts against exhaustive search to a fixed depth.',
     a: { kind: 'mcts', level: 500 }, b: { kind: 'minimax', level: 3 },
   },
   {

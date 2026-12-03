@@ -40,7 +40,7 @@ export const AGENTS: AgentEntry[] = [
     kind: 'minimax',
     name: 'minimax',
     short: 'minimax',
-    about: 'Textbook minimax: it looks at every possible sequence of moves a fixed number of plies deep, assumes both sides play their best, and scores the positions at the end. Every extra ply multiplies the work by about 8, because nothing is pruned.',
+    about: 'Textbook minimax: it looks at every possible sequence of moves a fixed number of plies deep, assumes both sides play their best, and scores the positions at the end. Every extra ply multiplies the work by about 5, because nothing is pruned.',
     setting: {
       label: 'depth',
       options: [1, 2, 3, 4, 5, 6].map(d => ({ value: d, label: `${d} ${d === 1 ? 'ply' : 'plies'}` })),

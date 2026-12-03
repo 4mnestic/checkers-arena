@@ -29,7 +29,8 @@ const EXPLORATION = Math.SQRT2;
  * lot" against "this move hasn't been tried much"), adds the children of the
  * position it reaches, plays the game out, and credits the result back up.
  * Every node is scored from the point of view of the player who moved into
- * it, so the search assumes each side plays its own best move.
+ * it, so the search assumes each side plays its own best move. A move that
+ * wins immediately is always taken (and always expected of the opponent).
  *
  * `rolloutPlies` = Infinity plays random moves to the end of the game (pure
  * MCTS). A small number instead plays a few random moves and then asks the
@@ -72,6 +73,11 @@ export class MctsAgent implements Agent {
     if (!node.children && node.terminal === null) {
       const parent = node;
       node.children = legalMoves(parent.state).map(m => newNode(applyMove(parent.state, m), m, parent));
+      // "decisive moves": if a move wins on the spot, it's the only one worth
+      // considering. Without this the search is happy with any move that wins
+      // eventually, and can drift into a 40-move draw.
+      const win = node.children.find(c => c.terminal === parent.state.turn);
+      if (win) node.children = [win];
       node = pick(node.children, rng);
       depth++;
     }

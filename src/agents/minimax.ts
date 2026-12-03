@@ -31,6 +31,8 @@ const pvText = (pv: Move[]) => pv.slice(0, 6).map(moveToString).join(' ');
  */
 export class MinimaxAgent implements Agent {
   private nodes = 0;
+  /** Score of the move it played, from its own side (for tests). */
+  lastScore = 0;
   constructor(private depth: number) {}
 
   private search(s: State, depth: number, ply: number, pv: Move[][]): number {
@@ -65,6 +67,7 @@ export class MinimaxAgent implements Agent {
     }
     const best = Math.max(...scores.map(s => s.score));
     const choice = pick(scores.filter(s => s.score === best), rng);
+    this.lastScore = best;
     return { move: choice.move, elapsed: now() - t0, info: this.info(scores, t0, choice) };
   }
 
@@ -103,7 +106,15 @@ export class AlphaBetaAgent implements Agent {
   private pv: Move[][] = [];
   private killers: (Move | undefined)[] = [];
 
-  constructor(private timeMs: number, private maxDepth = 40) {}
+  /** Score and depth of the last finished search (for tests). */
+  lastScore = 0;
+  lastDepth = 0;
+
+  /**
+   * @param quiescence keep searching forced captures past the depth limit.
+   *   Turning it off makes the result identical to plain minimax at the same depth.
+   */
+  constructor(private timeMs: number, private maxDepth = 40, private quiescence = true) {}
 
   private order(moves: Move[], ply: number) {
     const killer = this.killers[ply];
@@ -118,7 +129,7 @@ export class AlphaBetaAgent implements Agent {
     const moves = legalMoves(s);
     if (moves.length === 0) return -(WIN - ply);
     if (s.quiet >= DRAW_QUIET_PLIES) return 0;
-    if (depth <= 0 && (moves[0].caps.length === 0 || depth <= -QUIESCENCE_LIMIT)) return evaluate(s);
+    if (depth <= 0 && (!this.quiescence || moves[0].caps.length === 0 || depth <= -QUIESCENCE_LIMIT)) return evaluate(s);
 
     let best = -INF;
     for (const m of this.order(moves, ply)) {
@@ -177,6 +188,8 @@ export class AlphaBetaAgent implements Agent {
 
     const final = done!;
     const best = final.scores.reduce((a, b) => (b.score > a.score ? b : a));
+    this.lastScore = best.score;
+    this.lastDepth = final.depth;
     return { move: best.move, elapsed: now() - t0, info: this.info(final, t0, true) };
   }
 

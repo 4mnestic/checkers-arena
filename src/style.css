@@ -256,9 +256,6 @@ select:disabled, button:disabled { opacity: 0.5; cursor: default; }
 
 .about-layout { display: grid; gap: 1.8rem; max-width: 1000px; }
 .about-layout p { max-width: 75ch; }
-.agent-list dt { color: var(--color-accent-1); margin-top: 0.8rem; }
-.agent-list dt:first-child { margin-top: 0; }
-.agent-list dd { font-size: 0.9rem; max-width: 75ch; }
 .table-scroll { overflow-x: auto; }
 .crosstable { border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .crosstable th { font-weight: 400; color: var(--color-muted); padding: 0.25rem 0.6rem; text-align: center; font-size: 0.75rem; }
@@ -308,3 +305,19 @@ select:disabled, button:disabled { opacity: 0.5; cursor: default; }
 .mini-board .crown.blue { fill: var(--color-bg); }
 .mini-board .crown.white { fill: var(--color-text); }
 .game-list .playing { color: var(--color-think); }
+
+/* about: agent writeups */
+.agent-docs { display: grid; gap: 1.6rem; }
+.agent-doc + .agent-doc { border-top: 1px solid #222; padding-top: 1.4rem; }
+.agent-doc h3 { color: var(--color-accent-1); font-size: 1rem; letter-spacing: 0.04em; }
+.agent-doc h3::before { content: '> '; }
+.agent-idea { margin-top: 0.35rem; }
+.agent-steps { margin: 0.6rem 0 0 1.4rem; font-size: 0.88rem; display: grid; gap: 0.35rem; max-width: 75ch; }
+.agent-steps li::marker { color: var(--color-muted); }
+.agent-facts { display: grid; gap: 0.45rem; margin-top: 0.8rem; font-size: 0.85rem; max-width: 80ch; }
+.agent-facts div { display: grid; grid-template-columns: 15ch 1fr; gap: 1rem; }
+.agent-facts dt { color: var(--color-muted); }
+@media (max-width: 600px) {
+  .agent-facts div { grid-template-columns: 1fr; gap: 0; }
+  .agent-steps { margin-left: 1.1rem; }
+}
