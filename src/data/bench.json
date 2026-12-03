@@ -51,7 +51,7 @@
       "aWins": 0,
       "draws": 0,
       "bWins": 10,
-      "plies": 391
+      "plies": 397
     },
     {
       "a": 1,
@@ -63,14 +63,6 @@
     },
     {
       "a": 0,
-      "b": 4,
-      "aWins": 0,
-      "draws": 0,
-      "bWins": 10,
-      "plies": 411
-    },
-    {
-      "a": 0,
       "b": 3,
       "aWins": 0,
       "draws": 0,
@@ -78,20 +70,12 @@
       "plies": 413
     },
     {
-      "a": 1,
-      "b": 5,
-      "aWins": 0,
-      "draws": 0,
-      "bWins": 10,
-      "plies": 407
-    },
-    {
-      "a": 1,
+      "a": 0,
       "b": 4,
       "aWins": 0,
       "draws": 0,
       "bWins": 10,
-      "plies": 427
+      "plies": 411
     },
     {
       "a": 1,
@@ -99,7 +83,31 @@
       "aWins": 0,
       "draws": 0,
       "bWins": 10,
-      "plies": 465
+      "plies": 443
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 431
+    },
+    {
+      "a": 1,
+      "b": 5,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 431
+    },
+    {
+      "a": 2,
+      "b": 4,
+      "aWins": 0,
+      "draws": 0,
+      "bWins": 10,
+      "plies": 633
     },
     {
       "a": 2,
@@ -107,7 +115,7 @@
       "aWins": 0,
       "draws": 0,
       "bWins": 10,
-      "plies": 629
+      "plies": 687
     },
     {
       "a": 2,
@@ -115,39 +123,31 @@
       "aWins": 0,
       "draws": 0,
       "bWins": 10,
-      "plies": 667
-    },
-    {
-      "a": 2,
-      "b": 4,
-      "aWins": 0,
-      "draws": 1,
-      "bWins": 9,
-      "plies": 715
+      "plies": 631
     },
     {
       "a": 3,
       "b": 4,
-      "aWins": 8,
-      "draws": 2,
+      "aWins": 7,
+      "draws": 3,
       "bWins": 0,
-      "plies": 1552
-    },
-    {
-      "a": 3,
-      "b": 5,
-      "aWins": 4,
-      "draws": 5,
-      "bWins": 1,
-      "plies": 1736
+      "plies": 1600
     },
     {
       "a": 4,
       "b": 5,
-      "aWins": 0,
+      "aWins": 2,
+      "draws": 4,
+      "bWins": 4,
+      "plies": 2097
+    },
+    {
+      "a": 3,
+      "b": 5,
+      "aWins": 3,
       "draws": 7,
-      "bWins": 3,
-      "plies": 2542
+      "bWins": 0,
+      "plies": 2143
     }
   ]
 }
